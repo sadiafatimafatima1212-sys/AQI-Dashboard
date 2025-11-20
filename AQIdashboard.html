@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AQI Real-time • Purple Edition</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --starbucks-green:#00704a;          /* old */
+      --purple-main:#6a0dad;              /* new primary */
+      --purple-light:#9d4edd;
+      --purple-dark:#3c096c;
+      --gray-bg:#f5f6fa;
+      --text:#222;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+    body{background:var(--gray-bg);color:var(--text);}
+    header{background:var(--purple-main);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;}
+    header h1{font-size:1.3rem;font-weight:600;}
+    nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+    nav a{color:#fff;text-decoration:none;font-size:.9rem;}
+    nav a:hover{text-decoration:underline;}
+    .search-bar{display:flex;gap:8px;margin-top:8px;width:100%;max-width:420px;}
+    .search-bar input{flex:1;padding:8px 12px;border:none;border-radius:4px;}
+    .search-bar button{background:var(--purple-light);color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;}
+    .search-bar button:hover{background:var(--purple-dark);}
+    main{padding:20px;max-width:1100px;margin:auto;}
+    .cards{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));}
+    .card{background:#fff;border-radius:8px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,.08);}
+    .card h2{margin-bottom:10px;font-size:1.1rem;color:var(--purple-dark);}
+    .aqi-big{font-size:3rem;font-weight:700;color:var(--purple-main);}
+    .mini{font-size:.8rem;color:#555;}
+    .scale-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.85rem;}
+    .scale-table th,.scale-table td{padding:6px 8px;text-align:left;}
+    .scale-table th{background:var(--purple-light);color:#fff;}
+    .scale-table tr:nth-child(even){background:#f3f3f3;}
+    canvas{width:100%;height:220px;margin-top:10px;}
+    .cta{background:var(--purple-main);color:#fff;text-align:center;padding:14px;border-radius:6px;margin-top:20px;font-weight:600;cursor:pointer;}
+    .cta:hover{background:var(--purple-dark);}
+    footer{text-align:center;padding:14px;font-size:.75rem;color:#666;}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Real-time Air Quality Index</h1>
+  <nav>
+    <a href="#">AQI Standard</a>
+    <a href="#">Resources</a>
+    <a href="#">Login</a>
+    <a href="#">Ranking</a>
+    <a href="#">Products</a>
+  </nav>
+  <div class="search-bar">
+    <input id="loc" placeholder="Search any Location, City, State or Country…"/>
+    <button onclick="alert('Search hooked-up! Wire to your API later.')">Search</button>
+  </div>
+</header>
+
+<main>
+  <section class="cards">
+    <div class="card">
+      <h2>AQI Lucknow</h2>
+      <div class="aqi-big">202</div>
+      <div class="mini">Min. 202 ‑ Max. 354</div>
+      <div class="mini">at 4:04 PM on 2nd Nov – 10:04 AM on 3rd Nov</div>
+      <canvas id="chart"></canvas>
+      <div class="cta">Get a FREE AQI Monitor to Join the Community</div>
+    </div>
+
+    <div class="card">
+      <h2>AQI Scale & Health Implications</h2>
+      <table class="scale-table">
+        <thead><tr><th>AQI</th><th>Category</th><th>Health Message</th></tr></thead>
+        <tbody>
+          <tr><td>0–50</td><td>Good</td><td>Air is fresh; enjoy outdoor activities.</td></tr>
+          <tr><td>51–100</td><td>Moderate</td><td>Acceptable; sensitive groups may feel mild discomfort.</td></tr>
+          <tr><td>101–150</td><td>Unhealthy for Sensitive</td><td>Breathing may be slightly uncomfortable for people with respiratory issues.</td></tr>
+          <tr><td>151–200</td><td>Unhealthy</td><td>Risky for children, pregnant women, the elderly. Limit outdoor activities.</td></tr>
+          <tr><td>201–300</td><td>Very Unhealthy</td><td>Health warnings; everyone may experience adverse effects.</td></tr>
+          <tr><td>301+</td><td>Hazardous</td><td>Emergency conditions; the entire population is affected.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Built for university project • Purple theme swap • Data purely illustrative
+</footer>
+
+<script>
+/* tiny fake 24-h line chart */
+const canvas=document.getElementById('chart'),ctx=canvas.getContext('2d');
+function resize(){canvas.width=canvas.offsetWidth;canvas.height=220;draw();}
+window.addEventListener('resize',resize);resize();
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const labels=['07AM','09AM','11AM','01PM','03PM','05PM','07PM'];
+  const data=[202,220,260,310,354,330,290];
+  const pad=40,w=canvas.width-pad*2,h=canvas.height-pad*2;
+  const stepX=w/(labels.length-1),max=400,min=0;
+  /* grid */
+  ctx.strokeStyle='#ddd';ctx.lineWidth=1;
+  for(let i=0;i<=5;i++){
+    const y=pad+(h/5)*i;
+    ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(canvas.width-pad,y);ctx.stroke();
+  }
+  /* line */
+  ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--purple-main');
+  ctx.lineWidth=3;ctx.beginPath();
+  data.forEach((v,i)=>{
+    const x=pad+i*stepX;
+    const y=pad+h-((v-min)/(max-min))*h;
+    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  /* dots */
+  ctx.fillStyle=ctx.strokeStyle;
+  data.forEach((v,i)=>{
+    const x=pad+i*stepX;
+    const y=pad+h-((v-min)/(max-min))*h;
+    ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();
+  });
+  /* labels */
+  ctx.fillStyle='#555';ctx.font='12px sans-serif';ctx.textAlign='center';
+  labels.forEach((txt,i)=>ctx.fillText(txt,pad+i*stepX,canvas.height-10));
+}
+</script>
+</body>
+</html>
